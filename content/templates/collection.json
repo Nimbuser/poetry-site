@@ -1,0 +1,9 @@
+{
+  "slug": "collection-slug",
+  "title": "诗集名",
+  "subtitle": "一句短介绍",
+  "description": "这本诗集的完整介绍。",
+  "emblem": "字",
+  "accent": "#6b6a8a",
+  "order": 4
+}
