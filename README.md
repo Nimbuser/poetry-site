@@ -1,19 +1,22 @@
-# 海王星 · 个人诗词站点
+# 箫浦
 
-一个零依赖的中文诗词作品静态站点。内容用 Markdown 和 JSON 管理，构建后生成纯静态 HTML，可以直接部署到任何静态托管服务。
+[在线阅读](https://nimbuser.github.io/poetry-site/)
 
-当前站点收录箫浦的两部诗集：《梦静·梦镜·梦境》（66 首）和《海王星》（167 首），共 233 首作品，按原稿顺序编排。
+箫浦的个人诗词网站，收录《梦静·梦镜·梦境》（66 首）和《海王星》（167 首），共 233 首作品，按原稿顺序编排。作品用 Markdown 保存，诗集和站点信息用 JSON 管理，构建后生成静态网站。
 
-## 快速预览
+从首页选择诗集，进入可旋转、可缩放的 3D 星空。每首诗对应一颗星，点开可看摘句或导读，再进入独立诗页阅读全诗。全文页同样使用星空背景，返回诗集时恢复原来的视角和选中星。《海王星》的统领诗位于正中心，《梦静·梦镜·梦境》没有统领诗。
+
+## 本地运行
+
+需要 Node.js 18 或以上。项目没有第三方依赖，可以直接启动。
 
 ```sh
+git clone https://github.com/Nimbuser/poetry-site.git
 cd poetry-site
 npm run dev
 ```
 
-然后打开 <http://localhost:4321>。
-
-不需要 `npm install`，因为整个项目没有第三方依赖。`npm run dev` 会先构建，再启动本地预览服务。
+打开 [本地预览](http://localhost:4321/)。`npm run dev` 会先构建，再启动预览服务。
 
 ## 目录结构
 
@@ -37,7 +40,9 @@ poetry-site/
 │   └── assets/
 │       ├── base.css
 │       ├── pages.css
-│       └── main.js
+│       ├── main.js
+│       ├── sky.css
+│       └── sky.js
 ├── build.mjs                  # 构建入口
 ├── serve.mjs                  # 本地预览服务
 └── dist/                      # 构建产物（自动生成）
@@ -57,7 +62,6 @@ title: 山居
 collection: hai-wang-xing
 date: 2026-03-18
 order: 168
-featured: false
 tags: [山水, 五言, 春]
 location: 杭州
 ---
@@ -86,11 +90,11 @@ location: 杭州
 | `collection` | 是 | 所属诗集的 `slug`，要和 `content/collections/` 里的对应 |
 | `date` | 否 | 写作日期，格式 `YYYY-MM-DD`；留空则显示“未系年” |
 | `order` | 否 | 在诗集里的排序，数字越小越靠前 |
-| `featured` | 否 | 设为 `true` 会优先出现在首页卷首 |
 | `tags` | 否 | 标签，可以写成 `[山水, 春]` 或 `山水, 春` |
 | `location` | 否 | 写作地点 |
 | `dedication` | 否 | 题赠文字，例如“赠某某” |
-| `excerpt` | 否 | 首页和索引里显示的摘句；不填会自动取第一段 |
+| `excerpt` | 否 | 星空预览和作品索引使用的摘句。不填时自动取第一节 |
+| `summary` | 否 | 可选的星空导读。有内容时优先于摘句显示 |
 | `align` | 否 | 默认居中；新诗可以写 `left` 左对齐 |
 | `draft` | 否 | 设为 `true` 时不会构建到站点里 |
 
@@ -130,8 +134,10 @@ location: 杭州
 ```
 
 - `slug` 会出现在网址里，只能用**小写字母、数字和连字符**。
-- `emblem` 是诗集卡片上的大字，不填会自动取标题第一个字。
+- `emblem` 用于标识诗集，不填会自动取标题第一个字。
 - `accent` 是这本诗集的强调色。
+
+- 默认把诗集的第一首放在星空中心。将 `hasLeadPoem` 设为 `false`，所有作品均作为普通星显示。
 
 ## 修改站点信息
 
@@ -148,24 +154,15 @@ location: 杭州
 - `basePath`：部署在子路径时使用；部署在域名根目录就留空
 - `startYear`：页脚版权起始年份
 
-## 发布到网上
-
-先运行构建：
+## 构建与部署
 
 ```sh
 npm run build
 ```
 
-然后把 `dist/` 目录上传到任意静态托管服务即可。
+生成的静态文件位于 `dist/`。本仓库向 `main` 推送后，GitHub Actions 会构建并发布到 [GitHub Pages](https://nimbuser.github.io/poetry-site/)。工作流会在构建时自动设置正式域名和 `/poetry-site` 子路径。
 
-常见选择：
-
-- **Cloudflare Pages**：构建命令 `npm run build`，输出目录 `dist`
-- **Netlify**：构建命令 `npm run build`，发布目录 `dist`
-- **Vercel**：框架选择 Other，构建命令 `npm run build`，输出目录 `dist`
-- **GitHub Pages**：把 `dist/` 发布到 Pages；如果是 `用户名.github.io/仓库名/` 这样的子路径，需要把 `content/site.json` 的 `basePath` 设为 `/仓库名`
-
-部署前记得把 `content/site.json` 里的 `baseUrl` 改成真实域名，这样 RSS、站点地图和分享链接才会正确。
+部署到其他静态托管服务时，在 `content/site.json` 设置对应的 `baseUrl` 和 `basePath`，重新构建后发布 `dist/`。
 
 ## 自定义外观
 
