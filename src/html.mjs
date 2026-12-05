@@ -102,7 +102,7 @@ export function siteHeader(site, activeNav = '') {
   <div class="header-inner container">
     <a class="brand" href="${withBase(site, '/')}" aria-label="${escapeAttr(site.title)} 首页">
       <span class="brand-seal" aria-hidden="true">${escapeHtml(seal)}</span>
-      <span class="brand-text">${escapeHtml(site.title)}<small>${escapeHtml(site.author)}</small></span>
+      <span class="brand-text">${escapeHtml(site.title)}${site.author !== site.title ? `<small>${escapeHtml(site.author)}</small>` : ''}</span>
     </a>
     <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="打开导航">
       <span></span><span></span><span></span>

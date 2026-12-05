@@ -1,0 +1,367 @@
+@view-transition { navigation: auto; }
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; }
+::view-transition-group(verse-title) { animation-duration: 340ms; }
+
+@media screen {
+  .sky-reading-page, .sky-reading-curtain {
+    --paper-light: #121b2d;
+    --ink: #f1eee9;
+    --ink-soft: #d2daea;
+    --muted: #b3bed4;
+    --line: #3a4964;
+    --cinnabar: #e9c498;
+    --cinnabar-dark: #ffe1bb;
+    color-scheme: dark;
+    color: var(--ink);
+    background-color: #090e1b;
+    background-image:
+      radial-gradient(circle at 19px 51px, #dbe6ff86 0 .7px, transparent 1.45px),
+      radial-gradient(circle at 112px 78px, #aabff575 0 1px, transparent 2px),
+      radial-gradient(circle at 194px 25px, #dfdeff6e 0 .65px, transparent 1.5px),
+      radial-gradient(circle at 148px 167px, #f5e0b682 0 .85px, transparent 1.8px),
+      radial-gradient(circle at 83px 237px, #a8c2ea80 0 .6px, transparent 1.45px),
+      radial-gradient(circle at 332px 93px, #e5efffb3 0 .65px, #a3beff30 1.6px, transparent 3.5px),
+      radial-gradient(circle at 274px 301px, #d9e9ff99 0 .8px, #9fbdff26 2px, transparent 4px),
+      radial-gradient(ellipse at 92% 28%, #272b508a, transparent 57%),
+      radial-gradient(ellipse at 2% 74%, #173c5778, transparent 62%),
+      linear-gradient(150deg, #060a13, #0a1224 60%, #080c17);
+    background-size:
+      157px 113px, 257px 161px, 211px 183px, 317px 239px,
+      239px 349px, 397px 317px, 393px 389px, auto, auto, auto;
+  }
+  .sky-reading-page { background-attachment: fixed; }
+  .sky-reading-page .site-header { background: #080d1bea; border-color: #29354b; }
+  .sky-reading-page .site-footer { background: #080d1bd9; }
+  .sky-reading-page .brand-seal, .sky-reading-page .footer-seal, .sky-reading-page .seal {
+    background: #e9c498;
+    color: #17101a;
+    border-color: #e9c498;
+  }
+  .sky-reading-page .poem-header { text-align: start; }
+  .sky-reading-page .poem-header h1 { width: fit-content; overflow-wrap: anywhere; }
+  .sky-reading-page .poem-meta { justify-content: flex-start; }
+  .sky-reading-page .poem-text .stanza, .sky-reading-page .poem-header h1 {
+    text-shadow: 0 1px 5px #070b16, 0 0 12px #070b16;
+  }
+  .sky-reading-page .poem-notes { background: #101a2cdb; }
+}
+
+.sky-page {
+  color-scheme: dark;
+  --paper: #090d19;
+  --paper-light: #111829;
+  --paper-deep: #192035;
+  --ink: #f2eee7;
+  --ink-soft: #c7cfdf;
+  --muted: #a5b1c8;
+  --faint: #a5b1c8;
+  --line: #34405a;
+  --line-strong: #56627b;
+  --cinnabar: #e9c498;
+  --cinnabar-dark: #ffe1bb;
+  background: #080c17;
+  background-image: radial-gradient(ellipse at 72% 0%, #192a42 0%, transparent 49rem);
+}
+.sky-page::before { opacity: .08; mix-blend-mode: screen; }
+.sky-page .site-header { background: rgb(8 12 23 / .92); border-color: #263349; }
+.sky-page .brand-seal,
+.sky-page .footer-seal { color: #17101a; background: #e9c498; border-color: #e9c498; }
+.sky-page .site-footer { background: #080c17; }
+.sky-page .site-nav { color: #c5cde0; }
+.sky-page :focus-visible { outline-color: #ffd99f; }
+
+.sky-overview { padding-block: clamp(3.5rem, 9vw, 7.75rem) clamp(4rem, 10vw, 7rem); }
+.sky-intro { margin-block-end: clamp(2rem, 5vw, 4rem); }
+.sky-intro h1, .sky-collection-heading h1 {
+  font-size: clamp(3.3rem, 9vw, 7rem);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: .12em;
+  margin-inline-end: -.12em;
+}
+.sky-intro > p, .sky-collection-heading p { margin-top: .8rem; color: #bfc7da; font-size: clamp(1rem, 2vw, 1.25rem); }
+.sky-shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.sky-volume {
+  display: grid;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  min-height: 23rem;
+  align-content: end;
+  border: 1px solid #4b5672;
+  padding: 1.6rem;
+  background: #11192d;
+  transition: border-color 240ms, box-shadow 240ms;
+}
+.sky-volume:hover { border-color: #b0b5d5; box-shadow: 0 16px 45px #0008; }
+.sky-volume-art, .sky-volume::after { position: absolute; inset: 0; z-index: -1; }
+.sky-volume::after {
+  content: "";
+  background: linear-gradient(0deg, #080e1cf5, #080e1c9c 36%, transparent 78%);
+}
+.sky-volume-art {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 78% 22%, color-mix(in srgb, var(--volume-color) 90%, #071a2d), transparent 50%),
+    linear-gradient(150deg, #11192a, #26354c 67%, #0d182b);
+}
+.sky-volume-art::before, .sky-volume-art::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background-image:
+    radial-gradient(circle at 9% 17%, #e9f0ff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 72% 61%, #dbe6ffbb 0 1px, transparent 1.5px),
+    radial-gradient(circle at 43% 86%, #fffadbaa 0 1px, transparent 1.4px);
+  background-size: 91px 107px, 153px 113px, 171px 143px;
+  transform: rotate(-14deg);
+  opacity: .67;
+}
+.sky-volume-art::after { transform: rotate(26deg) scale(1.2); opacity: .32; }
+.sky-volume-art span {
+  position: absolute;
+  width: 55%;
+  aspect-ratio: 1;
+  top: 7%;
+  right: 4%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 39% 32%, color-mix(in srgb, var(--volume-color) 50%, #dce7ff), transparent 56%),
+    repeating-linear-gradient(158deg, #859ac016 0 4%, #18283a30 5% 9%),
+    radial-gradient(circle at 44% 32%, var(--volume-color), #10172b 74%);
+  box-shadow: inset -19px -22px 50px #070c1e, 0 0 39px color-mix(in srgb, var(--volume-color) 60%, transparent);
+  transform: rotate(-13deg);
+  transition: transform 600ms ease-out;
+}
+.sky-volume:hover .sky-volume-art span { transform: rotate(-7deg) scale(1.06); }
+.sky-volume-copy h2 { font-size: clamp(1.7rem, 3.5vw, 2.8rem); line-height: 1.25; font-weight: 500; margin: .3rem 0; }
+.sky-volume-copy p { color: #c4cde0; }
+.sky-volume-action { margin-top: 1.25rem; color: #f6d4ac; font-family: var(--sans); font-size: .9rem; }
+
+/* Keep the normal reading-order layout when the canvas is unavailable. */
+.sky-collection { padding-block: clamp(2rem, 6vw, 4.75rem); }
+.sky-collection-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
+.sky-collection-heading h1 {
+  font-size: clamp(1.9rem, 5vw, 4rem);
+  letter-spacing: .05em;
+  text-shadow: 0 2px 18px #03060e;
+}
+.sky-collection-heading p { margin-top: .4rem; }
+.sky-back { display: inline-block; color: #e8c59f; margin-bottom: .45rem; }
+.sky-collection-meta { flex-shrink: 0; color: #c2cee4; font-size: .9rem; text-align: end; }
+.sky-collection-meta a { display: inline-block; margin: .25rem 0 0 .9rem; color: #f3d4af; border-bottom: 1px solid #a58d74; }
+
+.sky-enhanced { overflow: hidden; }
+.sky-enhanced .site-header {
+  position: absolute;
+  inset: 0 0 auto;
+  border-color: transparent;
+  background: linear-gradient(#080c17c9, transparent);
+  backdrop-filter: none;
+}
+.sky-enhanced .site-footer { display: none; }
+.sky-enhanced .sky-collection {
+  --sky-inset: clamp(1.15rem, 5vw, 5rem);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+  height: 100vh;
+  height: 100dvh;
+  padding: 0;
+  overflow: hidden;
+}
+.sky-enhanced .sky-collection-heading {
+  position: absolute;
+  z-index: 2;
+  top: clamp(4.6rem, 12vh, 7.8rem);
+  inset-inline: var(--sky-inset);
+  align-items: flex-start;
+  pointer-events: none;
+  text-shadow: 0 2px 8px #040711, 0 0 16px #040711;
+}
+.sky-enhanced .sky-collection-heading a { pointer-events: auto; }
+.sky-view, .sky-scene, .sky-scene canvas { position: absolute; inset: 0; }
+.sky-scene {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 68% 63%, color-mix(in srgb, var(--volume-color) 54%, transparent), transparent 46%),
+    radial-gradient(ellipse at 26% 64%, #213b5b9e, transparent 48%),
+    radial-gradient(ellipse at 50% 88%, #0d2c42a6, transparent 61%),
+    linear-gradient(168deg, #040710, #0a1120 54%, #06121f);
+}
+.sky-scene canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.sky-scene canvas:active { cursor: grabbing; }
+.sky-help {
+  position: absolute;
+  inset: auto var(--sky-inset) max(1.4rem, env(safe-area-inset-bottom));
+  color: #e0e5f1;
+  font: .875rem/1.65 var(--sans);
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 1px 5px #000, 0 1px 10px #000;
+}
+.sky-touch-only { display: none; }
+@media (pointer: coarse) {
+  .sky-touch-only { display: inline; }
+  .sky-desktop-only { display: none; }
+}
+.sky-controls { position: absolute; inset: auto var(--sky-inset) max(1rem, env(safe-area-inset-bottom)) auto; }
+.sky-controls button, .sky-pin, .sky-enhanced .sky-directory summary {
+  border: 1px solid #8294b373;
+  background: #101a2cc9;
+  color: #f2eee7;
+  font: .875rem/1.45 var(--sans);
+  min-height: 42px;
+  padding: .55rem .8rem;
+}
+.sky-controls button:hover, .sky-enhanced .sky-directory summary:hover { border-color: #b8c9e4; }
+.sky-pin {
+  position: absolute;
+  max-width: min(12rem, 45%);
+  min-height: 0;
+  padding: .35rem .7rem;
+  transform: translate(-50%, calc(-100% - .65rem));
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sky-preview-wrap {
+  position: absolute;
+  z-index: 2;
+  right: var(--sky-inset);
+  bottom: max(4.2rem, calc(env(safe-area-inset-bottom) + 3.1rem));
+  width: min(22rem, 40vw);
+  pointer-events: none;
+}
+.sky-preview {
+  position: relative;
+  pointer-events: auto;
+  padding: 1.15rem 1.3rem 1.25rem;
+  border: 1px solid #9eacc96b;
+  background: #10192bee;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 14px 60px #02040969;
+  animation: sky-preview-in 360ms cubic-bezier(.22,.72,.24,1) both;
+}
+@keyframes sky-preview-in {
+  from { translate: calc(100% + var(--sky-inset)) 0; }
+}
+.sky-preview-close {
+  position: absolute;
+  top: .5rem;
+  right: .5rem;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  background: transparent;
+  color: #d1d9e9;
+  font: 1.55rem/1 var(--sans);
+}
+.sky-preview-close:hover { color: white; }
+.sky-preview-label { color: #c0c9dd; font: .875rem var(--sans); }
+.sky-preview h2 {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  line-height: 1.35;
+  margin: .4rem 1.15rem .55rem 0;
+  overflow-wrap: anywhere;
+}
+[data-transition-title] { view-transition-name: verse-title; }
+.sky-excerpt { color: #d8deec; overflow-wrap: anywhere; }
+.sky-read { display: inline-block; margin-top: .9rem; padding: .5rem .9rem; color: #151522; background: #edd0a8; font: 600 .9rem/1.65 var(--sans); }
+
+.sky-directory { margin-top: 1.7rem; }
+.sky-directory summary { cursor: pointer; width: fit-content; min-height: 44px; color: #f0d2ad; }
+.sky-directory .poem-list { margin-top: .55rem; }
+.sky-enhanced .sky-directory {
+  position: absolute;
+  z-index: 3;
+  left: var(--sky-inset);
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  margin: 0;
+  display: flex;
+  flex-direction: column-reverse;
+}
+.sky-enhanced .sky-directory summary { list-style-position: inside; }
+.sky-enhanced .sky-directory .poem-list {
+  width: min(35rem, calc(100vw - 2 * var(--sky-inset)));
+  max-height: min(54vh, 27rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0 0 .55rem;
+  padding-inline: .75rem;
+  border: 1px solid #8294b373;
+  background: #10192bf5;
+  box-shadow: 0 14px 60px #02040969;
+}
+
+.sky-field-page .sky-scene { scale: 1; transition: scale 180ms ease-in, opacity 180ms ease-in; }
+.sky-field-page[data-sky-leaving] .sky-scene { scale: .92; opacity: .22; }
+
+/* The reading scene pushes the interactive star field out of the viewport. */
+html:active-view-transition-type(sky-to-poem)::view-transition-old(root),
+html:active-view-transition-type(poem-to-sky)::view-transition-old(root) {
+  animation: sky-root-out 520ms cubic-bezier(.24,.74,.24,1) both;
+  mix-blend-mode: normal;
+}
+html:active-view-transition-type(sky-to-poem)::view-transition-new(root),
+html:active-view-transition-type(poem-to-sky)::view-transition-new(root) {
+  animation: sky-root-in 520ms cubic-bezier(.24,.74,.24,1) both;
+  mix-blend-mode: normal;
+}
+html:active-view-transition-type(poem-to-sky) { --sky-push-direction: -1; }
+html:active-view-transition-type(sky-to-poem)::view-transition-group(verse-title),
+html:active-view-transition-type(poem-to-sky)::view-transition-group(verse-title) {
+  z-index: 2;
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(.24,.74,.24,1);
+}
+html:active-view-transition-type(sky-to-poem)::view-transition-old(verse-title),
+html:active-view-transition-type(poem-to-sky)::view-transition-old(verse-title) {
+  opacity: 0;
+  animation: none;
+}
+html:active-view-transition-type(sky-to-poem)::view-transition-new(verse-title),
+html:active-view-transition-type(poem-to-sky)::view-transition-new(verse-title) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+@keyframes sky-root-out { to { transform: translateX(calc(-100% * var(--sky-push-direction, 1))); } }
+@keyframes sky-root-in { from { transform: translateX(calc(100% * var(--sky-push-direction, 1))); } }
+
+.sky-field-page[data-reading-leaving] :is(.site-header, main) {
+  animation: sky-root-out 360ms cubic-bezier(.24,.74,.24,1) both;
+}
+.sky-reading-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: grid;
+  place-items: start;
+  padding: min(26vh, 12rem) max(1.4rem, calc((100vw - 780px) / 2)) 0;
+  animation: sky-root-in 360ms cubic-bezier(.24,.74,.24,1) both;
+  pointer-events: none;
+}
+.sky-reading-curtain span { font: 500 clamp(2rem, 6vw, 4rem)/1.3 var(--serif); text-align: center; }
+
+@media (min-width: 1000px) {
+  .sky-enhanced .header-inner { width: calc(100% - 10vw); max-width: none; }
+}
+@media (max-width: 720px) {
+  .sky-shelf { grid-template-columns: 1fr; }
+  .sky-volume { min-height: 19rem; padding: 1.2rem; }
+  .sky-collection-heading { display: grid; gap: .35rem; }
+  .sky-collection-meta { text-align: start; display: flex; flex-wrap: wrap; gap: .2rem .85rem; align-items: baseline; }
+  .sky-collection-meta a { margin: 0 .8rem 0 0; }
+  .sky-help { bottom: max(3.95rem, calc(env(safe-area-inset-bottom) + 3rem)); }
+  .sky-view:has(.sky-preview:not([hidden])) .sky-help { visibility: hidden; }
+  .sky-preview-wrap { width: min(22rem, calc(100vw - 2 * var(--sky-inset) - 1.35rem)); }
+  .sky-preview { padding: .85rem 1rem; max-height: min(42dvh, 17rem); overflow: auto; }
+  .sky-preview h2 { margin-block: .2rem .4rem; }
+  .sky-excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 1ms !important; }
+  .sky-volume, .sky-volume-art span, .sky-field-page .sky-scene, .sky-preview { transition: none; animation: none; }
+}

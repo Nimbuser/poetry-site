@@ -1,148 +1,57 @@
 import {
   breadcrumb,
   canonical,
-  collectionCard,
   escapeAttr,
   escapeHtml,
+  jsonForScript,
   pageShell,
   poemRow,
-  sectionHead,
   structuredDataPoem,
   structuredDataWebsite,
   tagList,
+  truncate,
   withBase,
 } from './html.mjs';
 
-export function renderHome({ site, collections, featuredPoem, latestPoems }) {
-  const featuredLines = featuredPoem
-    ? featuredPoem.stanzas.flatMap((stanza) => stanza.split('\n')).slice(0, 6).join('\n')
-    : '';
-  const heroVerse = featuredPoem
-    ? escapeHtml(featuredPoem.stanzas[0].split('\n').slice(0, 4).join('\n')).replaceAll('\n', '<br>')
-    : escapeHtml(site.tagline);
-
-  const content = `
-<section class="hero container">
-  <div class="hero-copy">
-    <p class="eyebrow">POETRY COLLECTION</p>
-    <h1 class="hero-title">${escapeHtml(site.title)}</h1>
-    <p class="hero-tagline">${escapeHtml(site.tagline)}</p>
-    <p class="hero-lead">${escapeHtml(site.description)}</p>
-    <div class="hero-actions">
-      <a class="button button-primary" href="${withBase(site, '/collections/')}">翻阅诗集</a>
-      <a class="button button-ghost" href="${withBase(site, '/poems/')}">作品索引</a>
-    </div>
-  </div>
-  <div class="hero-art" aria-hidden="true">
-    <div class="hero-art-frame">
-      <p class="hero-art-kicker">卷首</p>
-      <div class="hero-art-poem">${heroVerse}</div>
-      <p class="hero-art-title">${featuredPoem ? `《${escapeHtml(featuredPoem.title)}》` : escapeHtml(site.author)}</p>
-    </div>
-    <span class="hero-seal">${escapeHtml(site.seal || site.title.slice(0, 1))}</span>
-  </div>
-</section>
-
-${featuredPoem ? `<section class="section">
-  <div class="container">
-    <div class="featured-poem">
-      <div class="featured-body">
-        <p class="eyebrow">FEATURED · ${escapeHtml(featuredPoem.collection.volume)}</p>
-        <h2 class="featured-title"><a href="${withBase(site, featuredPoem.canonicalPath)}">${escapeHtml(featuredPoem.title)}</a></h2>
-        <div class="featured-lines">${escapeHtml(featuredLines)}</div>
-        <a class="text-link" href="${withBase(site, featuredPoem.canonicalPath)}">阅读全诗 →</a>
-      </div>
-      <div class="featured-meta">
-        <span>${escapeHtml(featuredPoem.collection.title)}</span>
-        ${featuredPoem.date
-          ? `<time datetime="${escapeAttr(featuredPoem.date)}">${escapeHtml(featuredPoem.dateShort)}</time>`
-          : '<span>未系年</span>'}
-        <span>${featuredPoem.charCount} 字</span>
-      </div>
-    </div>
-  </div>
-</section>` : ''}
-
-<section class="section">
-  <div class="container">
-    ${sectionHead({
-      eyebrow: 'COLLECTIONS',
-      title: '诗集',
-      href: '/collections/',
-      linkLabel: '全部诗集',
-      site,
-    })}
-    ${
-      collections.length
-        ? `<div class="collection-grid">
-      ${collections.map((collection) => collectionCard(site, collection)).join('\n      ')}
-    </div>`
-        : '<p class="empty-state">还没有建立诗集。在 content/collections/ 里添加一个 JSON 文件即可。</p>'
-    }
-  </div>
-</section>
-
-<section class="section latest-section">
-  <div class="container">
-    ${sectionHead({
-      eyebrow: 'RECENT',
-      title: '新作',
-      href: '/poems/',
-      linkLabel: '作品索引',
-      site,
-    })}
-    ${
-      latestPoems.length
-        ? `<ol class="poem-list">
-      ${latestPoems.map((poem, index) => poemRow(site, poem, { indexLabel: String(index + 1).padStart(2, '0') })).join('\n      ')}
-    </ol>`
-        : '<p class="empty-state">还没有作品。把 Markdown 文件放进 content/poems/ 即可。</p>'
-    }
-  </div>
-</section>`;
-
-  return pageShell({
-    site,
-    title: site.title,
-    description: site.description,
-    path: '/',
-    activeNav: '',
-    content,
-    structuredData: structuredDataWebsite(site),
-  });
+function skyStyles(site) {
+  return `<link rel="stylesheet" href="${withBase(site, '/assets/sky.css')}">`;
 }
 
-export function renderCollections({ site, collections }) {
+function renderOverview(site, collections, isHome) {
   const content = `
-<header class="page-header container">
-  <p class="eyebrow">COLLECTIONS</p>
-  <h1>诗集</h1>
-  <p class="lead">作品先按诗集归档，再按写作时间排列。你可以从一本诗集开始，也可以直接去作品索引里找某一首。</p>
-</header>
-
-<section class="section section-flush">
-  <div class="container">
-    ${
-      collections.length
-        ? `<div class="collection-grid collection-grid-all">
-      ${collections.map((collection) => collectionCard(site, collection, true)).join('\n      ')}
-    </div>`
-        : '<p class="empty-state">还没有建立诗集。</p>'
-    }
+<section class="sky-overview container" aria-labelledby="overview-title">
+  <header class="sky-intro">
+    <h1 id="overview-title">${escapeHtml(isHome ? site.title : '诗集总览')}</h1>
+    <p>${escapeHtml(site.tagline)}</p>
+  </header>
+  <div class="sky-shelf">
+    ${collections.map((collection) => `
+      <a class="sky-volume" data-sky-link href="${withBase(site, `/collections/${collection.slug}/`)}" style="--volume-color:${escapeAttr(collection.accent)}">
+        <div class="sky-volume-art" aria-hidden="true"><span></span></div>
+        <div class="sky-volume-copy">
+          <p>${collection.count} 首</p>
+          <h2>${escapeHtml(collection.title)}</h2>
+          ${collection.subtitle ? `<p>${escapeHtml(collection.subtitle)}</p>` : ''}
+        </div>
+        <span class="sky-volume-action">进入星空</span>
+      </a>`).join('')}
+    ${collections.length ? '' : '<p>还没有诗集。</p>'}
   </div>
 </section>`;
 
   return pageShell({
     site,
-    title: '诗集',
-    description: '按诗集浏览全部作品。',
-    path: '/collections/',
+    title: isHome ? site.title : '诗集总览',
+    description: site.description,
+    path: isHome ? '/' : '/collections/',
     activeNav: 'collections',
+    bodyClass: 'sky-page sky-overview-page',
     content,
-    structuredData: {
+    extraHead: skyStyles(site),
+    structuredData: isHome ? structuredDataWebsite(site) : {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
-      name: `${site.title} · 诗集`,
+      name: `${site.title} · 诗集总览`,
       url: canonical(site, '/collections/'),
       hasPart: collections.map((collection) => ({
         '@type': 'CollectionPage',
@@ -153,41 +62,66 @@ export function renderCollections({ site, collections }) {
   });
 }
 
-export function renderCollection({ site, collection }) {
+export function renderHome({ site, collections }) {
+  return renderOverview(site, collections, true);
+}
+
+export function renderCollections({ site, collections }) {
+  return renderOverview(site, collections, false);
+}
+
+export function renderCollection({ site, collection, collections }) {
+  const lead = collection.hasLeadPoem === false ? null : collection.poems[0];
+  const stars = collection.poems.map((poem) => ({
+    id: poem.slug,
+    title: poem.title,
+    url: withBase(site, poem.canonicalPath),
+    preview: truncate(String(poem.summary ?? '').trim() || poem.excerpt, 120),
+    summary: Boolean(String(poem.summary ?? '').trim()),
+    lead: poem === lead,
+  }));
+  const siblings = collections.filter((item) => item !== collection);
   const content = `
-${breadcrumb([
-  { label: '首页', href: withBase(site, '/') },
-  { label: '诗集', href: withBase(site, '/collections/') },
-  { label: collection.title },
-])}
-
-<header class="collection-hero container" style="--accent: ${escapeAttr(collection.accent)}">
-  <div class="collection-hero-copy">
-    <p class="eyebrow">${escapeHtml(collection.volume)} · ${collection.count} 首</p>
-    <h1>${escapeHtml(collection.title)}</h1>
-    <p class="collection-subtitle">${escapeHtml(collection.subtitle)}</p>
-    <p class="collection-description">${escapeHtml(collection.description)}</p>
-  </div>
-  <span class="collection-emblem collection-emblem-large" aria-hidden="true">${escapeHtml(collection.emblem)}</span>
-</header>
-
-<section class="section section-flush">
-  <div class="container">
-    ${
-      collection.poems.length
-        ? `<ol class="poem-list">
-      ${collection.poems
-        .map((poem, index) =>
-          poemRow(site, poem, {
-            indexLabel: String(index + 1).padStart(2, '0'),
-            showCollection: false,
-          }),
-        )
-        .join('\n      ')}
-    </ol>`
-        : '<p class="empty-state">这本诗集还没有作品。</p>'
-    }
-  </div>
+<section class="sky-collection container" aria-labelledby="collection-title">
+  <header class="sky-collection-heading">
+    <div>
+      <a class="sky-back" data-sky-link href="${withBase(site, '/collections/')}">诗集总览</a>
+      <h1 id="collection-title">${escapeHtml(collection.title)}</h1>
+      <p>${escapeHtml(collection.subtitle)}</p>
+    </div>
+    <div class="sky-collection-meta">
+      <span>${collection.count} 首</span>
+      ${siblings.length ? `<nav aria-label="切换诗集">${siblings.map((item) => `<a data-sky-link href="${withBase(site, `/collections/${item.slug}/`)}">${escapeHtml(item.title)}</a>`).join('')}</nav>` : ''}
+    </div>
+  </header>
+  ${stars.length ? `
+  <div class="sky-view" data-sky data-collection-id="${escapeAttr(collection.slug)}" style="--volume-color:${escapeAttr(collection.accent)}" hidden>
+    <div class="sky-scene">
+      <canvas data-sky-canvas aria-hidden="true"></canvas>
+      <button class="sky-pin" type="button" data-sky-pin hidden></button>
+      <div class="sky-controls">
+        <button type="button" data-sky-reset>重置视角</button>
+      </div>
+      <p class="sky-help">拖动旋转<span class="sky-desktop-only"> · 滚动缩放</span><span class="sky-touch-only"> · 捏合缩放</span> · 点星阅读</p>
+    </div>
+    <div class="sky-preview-wrap">
+      <article class="sky-preview" data-sky-preview hidden aria-labelledby="sky-poem-title">
+        <button class="sky-preview-close" type="button" data-sky-close aria-label="关闭诗词预览">×</button>
+        <p class="sky-preview-label" data-sky-label></p>
+        <h2 id="sky-poem-title" data-sky-title></h2>
+        <p class="sky-excerpt" data-sky-excerpt></p>
+        <a class="sky-read" data-sky-read>阅读全诗</a>
+      </article>
+      <p class="sr-only" role="status" data-sky-status></p>
+    </div>
+    <script type="application/json" data-sky-data>${jsonForScript(stars)}</script>
+  </div>` : ''}
+  <details class="sky-directory" open>
+    <summary>作品目录</summary>
+    ${collection.poems.length ? `<ol class="poem-list">
+      ${collection.poems.map((poem) => poemRow(site, poem, { showCollection: false })).join('\n      ')}
+    </ol>` : '<p>这本诗集还没有作品。</p>'}
+  </details>
 </section>`;
 
   return pageShell({
@@ -196,7 +130,9 @@ ${breadcrumb([
     description: collection.description || collection.subtitle,
     path: `/collections/${collection.slug}/`,
     activeNav: 'collections',
+    bodyClass: 'sky-page sky-field-page',
     content,
+    extraHead: `${skyStyles(site)}<script src="${withBase(site, '/assets/sky.js')}" type="module"></script>`,
     structuredData: {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
@@ -326,7 +262,7 @@ ${breadcrumb([
 <article class="poem-page container">
   <header class="poem-header">
     <p class="eyebrow">${escapeHtml(poem.collection.volume)} · ${escapeHtml(poem.collection.title)}</p>
-    <h1>${escapeHtml(poem.title)}</h1>
+    <h1 class="poem-transition-title">${escapeHtml(poem.title)}</h1>
     ${poem.dedication ? `<p class="poem-dedication">${escapeHtml(poem.dedication)}</p>` : ''}
     <div class="poem-meta">
       ${poem.date
@@ -361,7 +297,7 @@ ${breadcrumb([
 ${pagination}
 
 <p class="back-collection container">
-  <a class="text-link" href="${withBase(site, `/collections/${poem.collection.slug}/`)}">返回《${escapeHtml(poem.collection.title)}》</a>
+  <a class="text-link" href="${withBase(site, `/collections/${poem.collection.slug}/`)}">返回《${escapeHtml(poem.collection.title)}》星空</a>
 </p>`;
 
   return pageShell({
@@ -370,12 +306,13 @@ ${pagination}
     description: poem.excerpt,
     path: poem.canonicalPath,
     activeNav: 'collections',
+    bodyClass: 'sky-reading-page',
     content,
     structuredData: structuredDataPoem(site, poem),
     ogType: 'article',
-    extraHead: poem.date
+    extraHead: `${skyStyles(site)}<script src="${withBase(site, '/assets/sky.js')}" type="module"></script>${poem.date
       ? `<meta property="article:published_time" content="${escapeAttr(poem.date)}">`
-      : '',
+      : ''}`,
   });
 }
 
