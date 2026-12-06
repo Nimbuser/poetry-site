@@ -62,7 +62,7 @@ export function pageShell({
   <meta name="description" content="${escapeAttr(metaDescription)}">
   <meta name="author" content="${escapeAttr(site.author)}">
   <link rel="canonical" href="${escapeAttr(canonicalUrl)}">
-  <meta name="theme-color" content="#f7f2e8">
+  <meta name="theme-color" content="${bodyClass.includes('sky-') ? '#070e1e' : '#f7f2e8'}">
   <link rel="icon" href="${withBase(site, '/favicon.svg')}" type="image/svg+xml">
   <link rel="stylesheet" href="${withBase(site, '/assets/base.css')}">
   <link rel="stylesheet" href="${withBase(site, '/assets/pages.css')}">

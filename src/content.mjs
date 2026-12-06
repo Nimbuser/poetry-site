@@ -142,6 +142,7 @@ export async function loadContent(root = ROOT) {
       location,
       dedication,
       excerpt,
+      previewLines: String(data.excerpt || data.stanzas[0]).split('\n').slice(0, 4).join('\n'),
       searchText,
       charCount: countCharacters(data.stanzas.join('')),
       dateLabel: data.date ? formatDate(data.date) : '未系年',

@@ -26,10 +26,10 @@ function renderOverview(site, collections, isHome) {
   </header>
   <div class="sky-shelf">
     ${collections.map((collection) => `
-      <a class="sky-volume" data-sky-link href="${withBase(site, `/collections/${collection.slug}/`)}" style="--volume-color:${escapeAttr(collection.accent)}">
+      <a class="sky-volume" data-sky-link href="${withBase(site, `/collections/${collection.slug}/`)}" data-volume="${escapeAttr(collection.slug)}" style="--volume-color:${escapeAttr(collection.accent)}">
         <div class="sky-volume-art" aria-hidden="true"><span></span></div>
         <div class="sky-volume-copy">
-          <p>${collection.count} 首</p>
+          <p class="volume-number">${escapeHtml(collection.volume)}　·　${collection.count} 首</p>
           <h2>${escapeHtml(collection.title)}</h2>
           ${collection.subtitle ? `<p>${escapeHtml(collection.subtitle)}</p>` : ''}
         </div>
@@ -47,7 +47,8 @@ function renderOverview(site, collections, isHome) {
     activeNav: 'collections',
     bodyClass: 'sky-page sky-overview-page',
     content,
-    extraHead: skyStyles(site),
+    // Keep the canvas interactive as soon as it appears after the overview.
+    extraHead: `${skyStyles(site)}<style>@view-transition { navigation: none; }</style>`,
     structuredData: isHome ? structuredDataWebsite(site) : {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
@@ -76,7 +77,9 @@ export function renderCollection({ site, collection, collections }) {
     id: poem.slug,
     title: poem.title,
     url: withBase(site, poem.canonicalPath),
-    preview: truncate(String(poem.summary ?? '').trim() || poem.excerpt, 120),
+    preview: String(poem.summary ?? '').trim()
+      ? truncate(poem.summary, 120)
+      : poem.previewLines.slice(0, 120),
     summary: Boolean(String(poem.summary ?? '').trim()),
     lead: poem === lead,
   }));
